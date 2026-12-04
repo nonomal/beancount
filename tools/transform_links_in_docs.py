@@ -17,7 +17,7 @@ and replaces the links in the doc that have an entry in the mapping. Links not
 matching any entry are ignored.
 """
 
-__copyright__ = "Copyright (C) 2020-2021, 2024  Martin Blais"
+__copyright__ = "Copyright (C) 2020-2021, 2024-2025  Martin Blais"
 __license__ = "GNU GPLv2"
 
 import argparse
@@ -149,7 +149,7 @@ def main():
         "--dry-run",
         "-n",
         action="store_true",
-        help="Only print the existing links and replacments, do not run.",
+        help="Only print the existing links and replacements, do not run.",
     )
     args = parser.parse_args()
 

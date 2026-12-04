@@ -29,7 +29,7 @@ some potential problems.
 
 """
 
-__copyright__ = "Copyright (C) 2019-2020, 2024  Martin Blais"
+__copyright__ = "Copyright (C) 2019-2020, 2024-2026  Martin Blais"
 __license__ = "GNU GPLv2"
 
 import collections
@@ -53,7 +53,7 @@ def insert_currency_trading_postings(entries, options_map, config):
 
     Args:
       entries: A list of directives.
-      unused_options_map: An options map.
+      options_map: An options map.
       config: The base account name for currency trading accounts.
     Returns:
       A list of new errors, if any were found.

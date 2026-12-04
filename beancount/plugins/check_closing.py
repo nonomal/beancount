@@ -32,7 +32,7 @@ Would expand into the following two directives:
 Insert the closing line when you know you're closing the position.
 """
 
-__copyright__ = "Copyright (C) 2018, 2020-2021, 2024  Martin Blais"
+__copyright__ = "Copyright (C) 2018, 2020-2021, 2024-2026  Martin Blais"
 __license__ = "GNU GPLv2"
 
 import datetime
@@ -49,7 +49,7 @@ def check_closing(entries, options_map):
 
     Args:
       entries: A list of directives.
-      unused_options_map: An options map.
+      options_map: An options map.
     Returns:
       A list of new errors, if any were found.
     """

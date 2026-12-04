@@ -5,7 +5,7 @@ See types below for details.
 
 from __future__ import annotations
 
-__copyright__ = "Copyright (C) 2013-2020, 2024  Martin Blais"
+__copyright__ = "Copyright (C) 2013-2020, 2024-2026  Martin Blais"
 __license__ = "GNU GPLv2"
 
 import copy
@@ -81,6 +81,8 @@ def cost_to_str(cost, dformat, detail=True):
     if isinstance(cost, Cost):
         if isinstance(cost.number, Decimal):
             strlist.append(Amount(cost.number, cost.currency).to_string(dformat))
+        elif isinstance(cost.currency, str):
+            strlist.append(cost.currency)
         if detail:
             if cost.date:
                 strlist.append(cost.date.isoformat())
@@ -90,11 +92,14 @@ def cost_to_str(cost, dformat, detail=True):
     elif isinstance(cost, CostSpec):
         if isinstance(cost.number_per, Decimal) or isinstance(cost.number_total, Decimal):
             amountlist = []
-            if isinstance(cost.number_per, Decimal):
-                amountlist.append(dformat.format(cost.number_per))
-            if isinstance(cost.number_total, Decimal):
-                amountlist.append("#")
+            if is_total_cost_spec(cost):
                 amountlist.append(dformat.format(cost.number_total))
+            else:
+                if isinstance(cost.number_per, Decimal):
+                    amountlist.append(dformat.format(cost.number_per))
+                if isinstance(cost.number_total, Decimal):
+                    amountlist.append("#")
+                    amountlist.append(dformat.format(cost.number_total))
             if isinstance(cost.currency, str):
                 amountlist.append(cost.currency)
             strlist.append(" ".join(amountlist))
@@ -107,6 +112,15 @@ def cost_to_str(cost, dformat, detail=True):
                 strlist.append("*")
 
     return ", ".join(strlist)
+
+
+def is_total_cost_spec(cost):
+    """Return true if the cost spec came from total-cost-only syntax."""
+    return (
+        isinstance(cost, CostSpec)
+        and cost.number_per == ZERO
+        and isinstance(cost.number_total, Decimal)
+    )
 
 
 # Lookup for ordering a list of currencies: we want the majors first, then the
@@ -152,7 +166,12 @@ def to_string(pos, dformat=DEFAULT_FORMATTER, detail=True):
     """
     pos_str = pos.units.to_string(dformat)
     if pos.cost is not None:
-        pos_str = "{} {{{}}}".format(pos_str, cost_to_str(pos.cost, dformat, detail))
+        cost_str = cost_to_str(pos.cost, dformat, detail)
+        pos_str = (
+            "{} {{{{{}}}}}".format(pos_str, cost_str)
+            if is_total_cost_spec(pos.cost)
+            else "{} {{{}}}".format(pos_str, cost_str)
+        )
     return pos_str
 
 
@@ -188,7 +207,7 @@ class Position(NamedTuple("Position", [("units", Amount), ("cost", Optional[Cost
         return hash((self.units, self.cost))
 
     def to_string(self, dformat=DEFAULT_FORMATTER, detail=True):
-        """Render the position to a string.See to_string() for details."""
+        """Render the position to a string. See to_string() for details."""
         return to_string(self, dformat, detail)
 
     def __str__(self) -> str:
@@ -289,7 +308,7 @@ class Position(NamedTuple("Position", [("units", Amount), ("cost", Optional[Cost
         Args:
           scalar: A Decimal.
         Returns:
-          An instance of Inventory.
+          An instance of Position.
         """
         return Position(amount_mul(self.units, scalar), self.cost)
 
@@ -379,7 +398,7 @@ class Position(NamedTuple("Position", [("units", Amount), ("cost", Optional[Cost
         """Create a position from an amount and a cost.
 
         Args:
-          amount: An amount, that represents the number of units and the lot currency.
+          units: An amount, that represents the number of units and the lot currency.
           cost_amount: If not None, represents the cost amount.
         Returns:
           A Position instance.

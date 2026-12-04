@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-__copyright__ = "Copyright (C) 2014-2021, 2024  Martin Blais"
+__copyright__ = "Copyright (C) 2014-2021, 2024-2026  Martin Blais"
 __license__ = "GNU GPLv2"
 
 import contextlib
@@ -55,7 +55,7 @@ def lex_iter(file, builder=None):
       All the tokens in the input file as ``(token, lineno, text,
       value)`` tuples where ``token`` is a string representing the
       token kind, ``lineno`` is the line number in the input file
-      where the token was matched, ``mathed`` is a bytes object
+      where the token was matched, ``matched`` is a bytes object
       containing the exact text matched, and ``value`` is the semantic
       value of the token or None.
     """
@@ -76,8 +76,9 @@ def lex_iter_string(string, builder=None, **kwargs):
 
     Args:
       string: a str or bytes, the contents of the ledger to be parsed.
-    Returns:
-      An iterator, see ``lex_iter()`` for details.
+    Yields:
+      All the tokens in the input file as ``(token, lineno, text,
+      value)`` tuples.
     """
     if not isinstance(string, bytes):
         string = string.encode("utf8")

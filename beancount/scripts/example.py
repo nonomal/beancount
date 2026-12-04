@@ -1,4 +1,4 @@
-__copyright__ = "Copyright (C) 2014-2021, 2024  Martin Blais"
+__copyright__ = "Copyright (C) 2014-2021, 2024-2026  Martin Blais"
 __license__ = "GNU GPLv2"
 
 import calendar
@@ -257,7 +257,7 @@ def merge_postings(entries, accounts):
     Args:
       entries: A list of directives.
       accounts: A list of account strings to get the balances for.
-    Yields:
+    Returns:
       A list of TxnPosting's for all the accounts, in sorted order.
     """
     real_root = realization.realize(entries)
@@ -308,9 +308,10 @@ def iter_dates_with_balance(date_begin, date_end, entries, accounts):
     """Iterate over dates, including the balances of the postings iterator.
 
     Args:
-      postings_iter: An iterator of postings as per postings_for().
       date_begin: The start date.
       date_end: The end date.
+      entries: A list of directives.
+      accounts: A list of account strings.
     Yields:
       Pairs of (data, balances) objects, with
         date: A datetime.date instance
@@ -583,7 +584,7 @@ def generate_tax_accounts(year, date_max):
 
     """)
 
-    return [entry for entry in entries if entry.date < date_max]
+    return [entry for entry in entries if entry.date <= date_max]
 
 
 def generate_retirement_employer_match(entries, account_invest, account_income):
@@ -1043,7 +1044,7 @@ def generate_outgoing_transfers(
             amount_transfer_neg = -amount_transfer
             new_entries.extend(
                 parse(f"""
-              {date} * "Transfering accumulated savings to other account"
+              {date} * "Transferring accumulated savings to other account"
                 {account}          {amount_transfer_neg:2f} CCY
                 {account_out}      {amount_transfer:2f} CCY
             """)
@@ -1516,8 +1517,11 @@ def contextualize_file(contents, employer):
 
     Args:
       contents: A string, the generic file contents.
+      employer: A string, the name of the employer.
     Returns:
-      A string, the contextualized version.
+      A pair of
+        A string, the contextualized version.
+        A dict, the replacements made.
     """
     replacements = {
         "CC": "US",
@@ -1824,7 +1828,7 @@ class LiberalDate(click.ParamType):
 
     def convert(self, value, param, ctx):
         try:
-            parse_date_liberally(value)
+            return parse_date_liberally(value)
         except ValueError:
             self.fail("{!r} is not a valid date".format(value), param, ctx)
 

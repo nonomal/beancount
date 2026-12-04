@@ -24,7 +24,7 @@ Beancount to automatically compute the missing numbers (if possible).
 
 Missing components will be set to the special value
 "beancount.core.number.MISSING" until inventory booking and number interpolation
-has been completed. The "MISSING" value should never appear in completed, loaded
+have been completed. The "MISSING" value should never appear in completed, loaded
 transaction postings.
 
 For instance, all of the units may be missing:
@@ -109,7 +109,7 @@ corresponding expected values.
 
 from __future__ import annotations
 
-__copyright__ = "Copyright (C) 2013-2018, 2020-2022, 2024  Martin Blais"
+__copyright__ = "Copyright (C) 2013-2018, 2020-2022, 2024-2026  Martin Blais"
 __license__ = "GNU GPLv2"
 
 import codecs
@@ -147,7 +147,7 @@ def is_posting_incomplete(posting) -> bool:
     If any of the possible amounts are missing, this returns True.
 
     Args:
-      entries: A directive.
+      posting: A posting instance.
     Returns:
       A boolean, true if there are some missing portions of any postings found.
     """
@@ -175,7 +175,7 @@ def is_entry_incomplete(entry: data.Directive) -> bool:
     """Detect the presence of elided amounts in Transactions.
 
     Args:
-      entries: A directive.
+      entry: A directive.
     Returns:
       A boolean, true if there are some missing portions of any postings found.
     """
@@ -198,7 +198,11 @@ def parse_file(
 
     Args:
       file: file object or path to the file to be parsed.
-      kw: a dict of keywords to be applied to the C parser.
+      report_filename: A string, the name of the file to use in the error reports.
+      report_firstline: An integer, the line number of the first line of the file.
+      encoding: A string, the encoding to use for the file.
+      debug: A boolean, true if the parser should output debug information.
+      **kw: a dict of keywords to be applied to the C parser.
     Returns:
       A tuple of (
         list of entries parsed in the file,
@@ -239,7 +243,7 @@ def parse_string(
         parsed entries.
       dedent: Whether to run textwrap.dedent() on the string before parsing.
       **kw: See parse.c.
-    Return:
+    Returns:
       Same as the output of parse_file().
     """
     if dedent and isinstance(string, str):
@@ -340,13 +344,13 @@ def parse_many(string: str, level: int = 0) -> data.Directives:
 
 
 def parse_one(string: str) -> data.Directive:
-    """Parse a string with single Beancount directive and replace vars from caller.
+    """Parse a string with a single Beancount directive and replace vars from caller.
 
     Args:
       string: A string with some Beancount input.
       level: The number of extra stacks to ignore.
     Returns:
-      A list of entries.
+      A single directive.
     Raises:
       AssertionError: If there are any errors.
     """

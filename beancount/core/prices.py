@@ -7,7 +7,7 @@ created by scripts (for example you could build a script that will fetch
 live prices online and create entries on-the-fly).
 """
 
-__copyright__ = "Copyright (C) 2013-2020, 2024  Martin Blais"
+__copyright__ = "Copyright (C) 2013-2020, 2024-2026  Martin Blais"
 __license__ = "GNU GPLv2"
 
 import collections
@@ -157,7 +157,7 @@ def project(
     Please note that:
 
     - Even if the target pair has existing entries, projection will still be
-      applied. For example, is there exist some (HOOL, CAD) prices, the
+      applied. For example, if there exist some (HOOL, CAD) prices, the
       projection in the example above will still insert some new price points to
       it.
 
@@ -317,6 +317,9 @@ def get_latest_price(price_map, base_quote):
     Args:
       price_map: A price map, which is a dict of (base, quote) -> list of (date,
         number) tuples, as created by build_price_map.
+      base_quote: A pair of strings, the base currency to lookup, and the quote
+        currency to lookup, which expresses which units the base currency is
+        denominated in. This may also just be a string, with a '/' separator.
     Returns:
       A pair of (date, number), where 'date' is a datetime.date instance and
       'number' is a Decimal of the price, or rate, at that date. The date is the

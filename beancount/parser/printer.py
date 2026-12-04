@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-__copyright__ = "Copyright (C) 2014-2025  Martin Blais"
+__copyright__ = "Copyright (C) 2014-2026  Martin Blais"
 __license__ = "GNU GPLv2"
 
 import codecs
@@ -13,6 +13,7 @@ import re
 import sys
 import textwrap
 from decimal import Decimal
+from typing import Iterator
 from typing import Optional
 
 from beancount.core import account
@@ -27,7 +28,7 @@ from beancount.utils import misc_utils
 
 
 def align_position_strings(strings):
-    """A helper used to align rendered amounts positions to their first currency
+    """A helper used to align rendered amount positions to their first currency
     character (an uppercase letter). This class accepts a list of rendered
     positions and calculates the necessary width to render them stacked in a
     column so that the first currency word aligns. It does not go beyond that
@@ -146,6 +147,7 @@ class EntryPrinter:
         Args:
           meta: A dict that contains the metadata for this directive.
           oss: A file object to write to.
+          prefix: An optional string to use as indentation prefix for the metadata.
         """
         if meta is None:
             return
@@ -321,7 +323,7 @@ class EntryPrinter:
 
         # Render optional tolerance.
         tolerance = ""
-        if entry.tolerance:
+        if entry.tolerance is not None:
             tolerance_fmt = self.dformat.format(entry.tolerance, entry.amount.currency)
             tolerance = "~ {tolerance} ".format(tolerance=tolerance_fmt)
 
@@ -338,25 +340,28 @@ class EntryPrinter:
         )
         self.write_metadata(entry.meta, oss)
 
+    def __write_tags_and_links(
+        self,
+        oss: io.TextIOBase,
+        tags: None | Iterator[str],
+        links: None | Iterator[str],
+    ):
+        for tag in sorted(tags or []):
+            oss.write(" ")
+            oss.write("#{}".format(tag))
+        for link in sorted(links or []):
+            oss.write(" ")
+            oss.write("^{}".format(link))
+
     def Note(self, entry, oss):
         oss.write('{e.date} note {e.account} "{e.comment}"'.format(e=entry))
-        if entry.tags or entry.links:
-            oss.write(" ")
-            for tag in sorted(entry.tags):
-                oss.write("#{}".format(tag))
-            for link in sorted(entry.links):
-                oss.write("^{}".format(link))
+        self.__write_tags_and_links(oss, entry.tags, entry.links)
         oss.write("\n")
         self.write_metadata(entry.meta, oss)
 
     def Document(self, entry, oss):
         oss.write('{e.date} document {e.account} "{e.filename}"'.format(e=entry))
-        if entry.tags or entry.links:
-            oss.write(" ")
-            for tag in sorted(entry.tags):
-                oss.write("#{}".format(tag))
-            for link in sorted(entry.links):
-                oss.write("^{}".format(link))
+        self.__write_tags_and_links(oss, entry.tags, entry.links)
         oss.write("\n")
         self.write_metadata(entry.meta, oss)
 
@@ -424,7 +429,13 @@ class EntryPrinter:
 
 
 def render_flag(inflag: Optional[str]) -> str:
-    """Render a flag, which can be None, a symbol of a character to a string."""
+    """Render a flag, which can be None, a symbol or a character to a string.
+
+    Args:
+      inflag: A string representing the flag, or None.
+    Returns:
+      A string representing the flag, or an empty string if None was provided.
+    """
     if not inflag:
         return ""
     return inflag
@@ -443,6 +454,7 @@ def format_entry(
       entry: An entry instance.
       dcontext: An instance of DisplayContext used to format the numbers.
       render_weights: A boolean, true to render the weights for debugging.
+      prefix: An optional string to use as indentation prefix for the entry.
       write_source: If true a source file and line number will be written for
         each entry in a format interpretable as a message location for Emacs,
         VSCode or other editors. As this is for
@@ -466,7 +478,7 @@ def print_entry(entry, dcontext=None, render_weights=False, file=None, write_sou
       file: An optional file object to write the entries to.
       write_source: If true a source file and line number will be written for
         each entry in a format interpretable as a message location for Emacs,
-        VSCode or other editors. This is usefull for "debugging" purposes,
+        VSCode or other editors. This is useful for "debugging" purposes,
         especially in a multi-file setup
     """
     # TODO(blais): DO remove this now, it's a huge annoyance not to be able to
@@ -496,7 +508,7 @@ def print_entries(
       prefix: User-specific prefix for custom indentation (for Fava).
       write_source: If true a source file and line number will be written for
         each entry in a format interpretable as a message location for Emacs,
-        VSCode or other editors. This is usefull for "debugging" peurposes,
+        VSCode or other editors. This is useful for "debugging" purposes,
         especially in a multi-file setup
     """
     assert isinstance(entries, list), "Entries is not a list: {}".format(entries)
@@ -530,7 +542,7 @@ def print_entries(
 # format_location().
 def render_source(meta):
     """Render the source for errors in a way that it will be both detected by
-    Emacs and align and rendered nicely.
+    Emacs and aligned and rendered nicely.
 
     Args:
       meta: A dict with the metadata.
@@ -542,10 +554,10 @@ def render_source(meta):
 
 
 def format_error(error):
-    """Given an error objects, return a formatted string for it.
+    """Given an error object, return a formatted string for it.
 
     Args:
-      error: a namedtuple objects representing an error. It has to have an
+      error: a namedtuple object representing an error. It has to have an
         'entry' attribute that may be either a single directive object or a
         list of directive objects.
     Returns:

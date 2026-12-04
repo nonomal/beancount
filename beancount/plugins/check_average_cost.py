@@ -10,7 +10,7 @@ unmatching bookings without checks. (Note the contrived context here: Ideally
 the "NONE" booking method would simply not exist.)
 """
 
-__copyright__ = "Copyright (C) 2018-2019, 2024  Martin Blais"
+__copyright__ = "Copyright (C) 2018-2019, 2024-2026  Martin Blais"
 __license__ = "GNU GPLv2"
 
 import collections
@@ -40,7 +40,7 @@ def validate_average_cost(entries, options_map, config_str=None):
 
     Args:
       entries: A list of directives.
-      unused_options_map: An options map.
+      options_map: An options map.
       config_str: The configuration as a string version of a float.
     Returns:
       A list of new errors, if any were found.

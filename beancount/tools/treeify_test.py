@@ -1,6 +1,6 @@
 """Unit tests for treeify tool."""
 
-__copyright__ = "Copyright (C) 2014-2017, 2019, 2024  Martin Blais"
+__copyright__ = "Copyright (C) 2014-2017, 2019, 2024-2025  Martin Blais"
 __license__ = "GNU GPLv2"
 
 import subprocess
@@ -90,6 +90,7 @@ class TestTreeify(TestTreeifyBase):
     def test_simple(self):
         self.treeify_equal(
             """\
+          2014-10-19 Assets:Home:123ForestLane                    450,000.00 USD
           2014-12-25 Assets:US:BofA:Checking                        5,545.01 USD
           2014-11-11 Assets:US:Federal:PreTax401k
           2014-10-04 Assets:US:Hooli:Vacation                         332.64 VACHR
@@ -109,6 +110,8 @@ class TestTreeify(TestTreeifyBase):
         """,
             """\
                      |-- Assets
+                     |   |-- Home
+          2014-10-19 |   |   `-- 123ForestLane                    450,000.00 USD
                      |   `-- US
                      |       |-- BofA
           2014-12-25 |       |   `-- Checking                       5,545.01 USD
@@ -349,6 +352,26 @@ class TestTreeify(TestTreeifyBase):
              `-- US
                  `-- Vanguard
                      `-- VBMPX              104.00 USD
+        """,
+            False,
+        )
+
+    def test_parent_after_children(self):
+        # Check when a parent comes around again after its children (the
+        # column values aren't sorted properly).
+        self.treeify_equal(
+            """\
+          Assets:US                          100.00 USD
+          Assets:US:Vanguard                 101.00 USD
+          Assets:US                          102.00 USD
+          Assets:CA                          103.00 USD
+        """,
+            """\
+          `-- Assets
+              |-- US                           100.00 USD
+              |   `-- Vanguard                 101.00 USD
+              |-- US                           102.00 USD
+              `-- CA                           103.00 USD
         """,
             False,
         )

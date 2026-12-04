@@ -15,11 +15,11 @@ we're specifically avoiding to create an import dependency on
 beancount.core.data in order to keep this module isolatable, but it works on
 postings due to duck-typing.
 
-Function named ``get_*()`` are used to compute values from postings to their price currency.
+Functions named ``get_*()`` are used to compute values from postings to their price currency.
 Functions named ``convert_*()`` are used to convert postings and amounts to any currency.
 """
 
-__copyright__ = "Copyright (C) 2013-2017, 2019-2021, 2024  Martin Blais"
+__copyright__ = "Copyright (C) 2013-2017, 2019-2021, 2024-2025  Martin Blais"
 __license__ = "GNU GPLv2"
 
 from decimal import Decimal

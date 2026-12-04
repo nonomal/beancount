@@ -2,7 +2,7 @@
 Tests for lexer.
 """
 
-__copyright__ = "Copyright (C) 2014-2024  Martin Blais"
+__copyright__ = "Copyright (C) 2014-2025  Martin Blais"
 __license__ = "GNU GPLv2"
 
 import datetime
@@ -272,7 +272,11 @@ class TestLexer(unittest.TestCase):
             tokens,
         )
         self.assertTrue(errors)
-        self.assertRegex(errors[0].message, "out of range|month must be|day must be in")
+        self.assertRegex(
+            errors[0].message,
+            # Python 3.14 changed the ValueError wording to include the day number.
+            r"out of range|month must be|day .*must be in",
+        )
 
     @lex_tokens
     def test_date_followed_by_number(self, tokens, errors):
@@ -286,6 +290,25 @@ class TestLexer(unittest.TestCase):
             ],
             tokens,
         )
+        self.assertTrue(errors)
+
+    @lex_tokens
+    def test_number_expr_not_lexed_as_date(self, tokens, errors):
+        """\
+          1000-12-32
+        """
+        self.assertEqual(
+            [
+                ("NUMBER", 1, b"1000", D("1000")),
+                ("MINUS", 1, b"-", None),
+                ("NUMBER", 1, b"12", D("12")),
+                ("MINUS", 1, b"-", None),
+                ("NUMBER", 1, b"32", D("32")),
+                ("EOL", 2, b"\n", None),
+            ],
+            tokens,
+        )
+        self.assertEqual(0, len(errors))
 
     @lex_tokens
     def test_single_letter_account(self, tokens, errors):

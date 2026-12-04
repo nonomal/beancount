@@ -23,7 +23,7 @@ simply leave the 'cost' as None. This is the case for most of the transactions.
 
 = Conversions =
 
-If it often desired to convert this inventory into an equivalent position for
+It is often desired to convert this inventory into an equivalent position for
 its cost, or to just flatten all the positions with the same currency and count
 the number of units, or to compute the market value for the inventory at a
 specific date. You do these conversions using the reduce() method:
@@ -36,7 +36,7 @@ specific date. You do these conversions using the reduce() method:
 
 from __future__ import annotations
 
-__copyright__ = "Copyright (C) 2013-2022, 2024  Martin Blais"
+__copyright__ = "Copyright (C) 2013-2022, 2024-2026  Martin Blais"
 __license__ = "GNU GPLv2"
 
 import collections
@@ -112,7 +112,7 @@ class Inventory(dict[tuple[str, Optional[Cost]], Position]):
 
         Args:
           dformat: An instance of DisplayFormatter.
-          parents: A boolean, true if we should surround the results by parentheses.
+          parens: A boolean, true if we should surround the results by parentheses.
         Returns:
           A formatted string of the quantized amount and symbol.
         """
@@ -240,7 +240,7 @@ class Inventory(dict[tuple[str, Optional[Cost]], Position]):
         return set(currency for currency, _ in self.keys())
 
     def cost_currencies(self):
-        """Return the list of unit currencies held in this inventory.
+        """Return the set of unit currencies held in this inventory.
 
         Returns:
           A set of currency strings.
@@ -275,7 +275,7 @@ class Inventory(dict[tuple[str, Optional[Cost]], Position]):
             return next(iter(self))
 
     def get_currency_units(self, currency):
-        """Fetch the total amount across all the position in the given currency.
+        """Fetch the total amount across all the positions in the given currency.
         This may sum multiple lots in the same currency denomination.
 
         Args:
@@ -338,6 +338,9 @@ class Inventory(dict[tuple[str, Optional[Cost]], Position]):
 
         See functions in beancount.core.convert.
 
+        Args:
+          reducer: A function that accepts a Position and returns an Amount.
+          *args: Additional arguments to be passed to the reducer function.
         Returns:
           An instance of Inventory.
         """
@@ -457,12 +460,11 @@ class Inventory(dict[tuple[str, Optional[Cost]], Position]):
         self, position: Position | data.Posting
     ) -> tuple[Position | None, MatchResult]:
         """Add using a position (with strict lot matching).
-        Return True if this position was booked against and reduced another.
 
         Args:
           position: The Posting or Position to add to this inventory.
         Returns:
-          A pair of (position, booking) where 'position' is the position that
+          A pair of (position, matched) where 'position' is the position that
           that was modified, and where 'matched' is a MatchResult enum that
           hints at how the lot was booked to this inventory.
         """
@@ -540,7 +542,7 @@ def check_invariants(inv: Inventory) -> None:
     """Check the invariants of the Inventory.
 
     Args:
-      inventory: An instance of Inventory.
+      inv: An instance of Inventory.
     Returns:
       If the invariants are respected, otherwise throws an AssertionError.
     """

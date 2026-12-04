@@ -1,6 +1,6 @@
 """Code used to automatically complete postings without positions."""
 
-__copyright__ = "Copyright (C) 2013-2021, 2024  Martin Blais"
+__copyright__ = "Copyright (C) 2013-2021, 2024-2025  Martin Blais"
 __license__ = "GNU GPLv2"
 
 import collections
@@ -94,7 +94,7 @@ def compute_residual(postings):
     return inventory
 
 
-def infer_tolerances(postings, options_map, use_cost=None):
+def infer_tolerances(postings, options_map, use_cost=None, mode="max"):
     """Infer tolerances from a list of postings.
 
     The tolerance is the maximum fraction that is being used for each currency
@@ -115,7 +115,7 @@ def infer_tolerances(postings, options_map, use_cost=None):
           Assets:Investments:VWELX 18.572 VWELX {30.96 USD}
           Assets:Investments:Cash -1150.00 USD
 
-    The tolerance for units of USD will calculated as the MAXIMUM of:
+    The tolerance for units of USD will be calculated as the MAXIMUM of:
 
       0.01 * M = 0.005 (0.01 is inferred from the 1150.00 USD leg)
 
@@ -130,6 +130,10 @@ def infer_tolerances(postings, options_map, use_cost=None):
     Note that 'M' above is the `tolerance_multiplier` and its default
     value is 0.5.
 
+    The 'mode' parameter can be either "max" or "min", and determines how
+    tolerances from multiple postings are aggregated. Use "min" to get the
+    highest precision seen, and "max" to get the loosest tolerance.
+
     Args:
       postings: A list of Posting instances.
       options_map: A dict of options.
@@ -137,10 +141,14 @@ def infer_tolerances(postings, options_map, use_cost=None):
         digit of the number times the cost or price in order to infer the tolerance.
         If the value is left unspecified (as 'None'), the default value can be
         overridden by setting an option.
+      mode: A string, either "max" or "min".
     Returns:
       A dict of currency to the tolerated difference amount to be used for it,
       e.g. 0.005.
     """
+    assert mode in ("max", "min")
+    agg = max if mode == "max" else min
+
     if use_cost is None:
         use_cost = options_map["infer_tolerance_from_cost"]
 
@@ -183,7 +191,10 @@ def infer_tolerances(postings, options_map, use_cost=None):
             # tolerance has a dual purpose: it's used to infer the resolution
             # for interpolation (where we might want the min()) and also for
             # balance checks (where we favor the looser/larger tolerance).
-            tolerances[currency] = max(tolerance, tolerances.get(currency, -1024))
+            if currency in tolerances:
+                tolerances[currency] = agg(tolerance, tolerances[currency])
+            else:
+                tolerances[currency] = tolerance
 
             if not use_cost:
                 continue
@@ -211,7 +222,10 @@ def infer_tolerances(postings, options_map, use_cost=None):
                 cost_tolerances[price_currency] += price_tolerance
 
     for currency, tolerance in cost_tolerances.items():
-        tolerances[currency] = max(tolerance, tolerances.get(currency, -1024))
+        if currency in tolerances:
+            tolerances[currency] = agg(tolerance, tolerances[currency])
+        else:
+            tolerances[currency] = tolerance
 
     default = tolerances.pop("*", ZERO)
     return defdict.ImmutableDictWithDefault(tolerances, default=default)
@@ -299,7 +313,7 @@ def compute_entries_balance(entries, prefix=None, date=None):
 
 
 def compute_entry_context(entries, context_entry, additional_accounts=None):
-    """Compute the balances of all accounts referenced by entry up to entry.
+    """Compute the balances of all accounts referenced by the entry up to entry.
 
     This provides the inventory of the accounts to which the entry is to be
     applied, before and after.

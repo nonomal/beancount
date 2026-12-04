@@ -72,7 +72,7 @@ improving on the algorithm above.
 
 from __future__ import annotations
 
-__copyright__ = "Copyright (C) 2015-2021, 2023-2024  Martin Blais"
+__copyright__ = "Copyright (C) 2015-2021, 2023-2026  Martin Blais"
 __license__ = "GNU GPLv2"
 
 import collections
@@ -110,7 +110,18 @@ def book(entries, options_map, methods, initial_balances=None):
     See the internal implementation _book() for details.
     This method only stripes some of the return values.
 
-    See _book() for arguments and return values.
+    Args:
+      entries: A list of directives, with some postings possibly left
+        with incomplete amounts as produced by the parser.
+      options_map: An options dict as produced by the parser.
+      methods: A mapping of account name to their corresponding booking
+        method.
+      initial_balances: A dict of (account, inventory) pairs to start booking from.
+        This is useful when attempting to book on top of an existing state.
+    Returns:
+      A pair of
+        entries: A list of interpolated entries with all their postings completed.
+        errors: New errors produced during interpolation.
     """
     entries, errors, _ = _book(entries, options_map, methods, initial_balances)
     return entries, errors
@@ -120,7 +131,7 @@ def _book(entries, options_map, methods, initial_balances=None):
     """Interpolate missing data from the entries using the full historical algorithm.
 
     Args:
-      incomplete_entries: A list of directives, with some postings possibly left
+      entries: A list of directives, with some postings possibly left
         with incomplete amounts as produced by the parser.
       options_map: An options dict as produced by the parser.
       methods: A mapping of account name to their corresponding booking
@@ -157,7 +168,15 @@ def _book(entries, options_map, methods, initial_balances=None):
             posting_groups = replace_currencies(entry.postings, refer_groups)
 
             # Get the list of tolerances.
-            tolerances = interpolate.infer_tolerances(entry.postings, options_map)
+            tolerances_max = interpolate.infer_tolerances(
+                entry.postings, options_map, mode="max"
+            )
+            if options_map["use_precise_interpolation"]:
+                tolerances_interp = interpolate.infer_tolerances(
+                    entry.postings, options_map, mode="min"
+                )
+            else:
+                tolerances_interp = tolerances_max
 
             # Resolve reductions to a particular lot in their inventory balance.
             repl_postings = []
@@ -208,7 +227,7 @@ def _book(entries, options_map, methods, initial_balances=None):
                 # 'inter_postings' consists entirely of postings holding
                 # instances of Cost.
                 (inter_postings, interpolation_errors, interpolated) = interpolate_group(
-                    booked_postings, balances, currency, tolerances
+                    booked_postings, balances, currency, tolerances_interp
                 )
 
                 if interpolation_errors:
@@ -217,7 +236,7 @@ def _book(entries, options_map, methods, initial_balances=None):
 
             # Replace postings by interpolated ones.
             meta = entry.meta.copy()
-            meta[interpolate.AUTOMATIC_TOLERANCES] = tolerances
+            meta[interpolate.AUTOMATIC_TOLERANCES] = tolerances_max
             entry = entry._replace(postings=repl_postings, meta=meta)
 
             # Update the running balances for each account using the final,
@@ -301,7 +320,7 @@ def categorize_by_currency(entry, balances):
          we use that one.
 
     Args:
-      postings: A list of incomplete postings to categorize.
+      entry: A transaction whose incomplete postings to categorize.
       balances: A dict of currency to inventory contents before the transaction is
         applied.
     Returns:

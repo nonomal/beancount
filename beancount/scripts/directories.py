@@ -1,6 +1,6 @@
 """Check that document directories mirror a list of accounts correctly."""
 
-__copyright__ = "Copyright (C) 2013-2014, 2016-2017, 2024  Martin Blais"
+__copyright__ = "Copyright (C) 2013-2014, 2016-2017, 2024-2026  Martin Blais"
 __license__ = "GNU GPLv2"
 
 from beancount.core import account
@@ -19,7 +19,7 @@ def validate_directory(accounts, document_dir):
     account name declared in the given list.
 
     Args:
-      account: A set or dict of account names.
+      accounts: A set or dict of account names.
       document_dir: A string, the root directory to walk and validate.
     Returns:
       An errors for each invalid directory name found.

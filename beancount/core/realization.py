@@ -16,7 +16,7 @@ You should not build RealAccount trees yourself; instead, you should filter the
 list of desired directives to display and call the realize() function with them.
 """
 
-__copyright__ = "Copyright (C) 2013-2021, 2024  Martin Blais"
+__copyright__ = "Copyright (C) 2013-2021, 2024-2026  Martin Blais"
 __license__ = "GNU GPLv2"
 
 import collections
@@ -47,7 +47,7 @@ class RealAccount(dict):  # noqa: PLW1641
 
     Attributes:
       account: A string, the full name of the corresponding account.
-      postings: A list of postings associated with this accounting (does not
+      txn_postings: A list of postings associated with this accounting (does not
         include the postings of children accounts).
       balance: The final balance of the list of postings associated with this account.
     """
@@ -198,6 +198,7 @@ def contains(real_account, account_name):
     """True if the given account node contains the subaccount name.
 
     Args:
+      real_account: An instance of RealAccount.
       account_name: A string, the name of a direct or indirect subaccount of
         this node.
     Returns:
@@ -522,7 +523,7 @@ def index_key(sequence, value, key, cmp):
 
 
 def dump(root_account):
-    """Convert a RealAccount node to a line of lines.
+    """Convert a RealAccount node to a list of lines.
 
     Note: this is not meant to be used to produce text reports; the reporting
     code should produce an intermediate object that contains the structure of
@@ -668,7 +669,7 @@ def compute_postings_balance(txn_postings):
     """Compute the balance of a list of Postings's or TxnPosting's positions.
 
     Args:
-      postings: A list of Posting instances and other directives (which are
+      txn_postings: A list of Posting instances and other directives (which are
         skipped).
     Returns:
       An Inventory.

@@ -8,7 +8,7 @@ constraints which are hopefully detected here and which will result in errors
 trickled up to the user.
 """
 
-__copyright__ = "Copyright (C) 2013-2017, 2020, 2022-2024  Martin Blais"
+__copyright__ = "Copyright (C) 2013-2017, 2020, 2022-2026  Martin Blais"
 __license__ = "GNU GPLv2"
 
 from os import path
@@ -257,7 +257,7 @@ def validate_currency_constraints(entries, options_map):
 
     Args:
       entries: A list of directives.
-      unused_options_map: An options map.
+      options_map: An options map.
     Returns:
       A list of new errors, if any were found.
     """
@@ -309,7 +309,7 @@ def validate_documents_paths(entries, options_map):
 
     Args:
       entries: A list of directives.
-      unused_options_map: An options map.
+      options_map: An options map.
     Returns:
       A list of new errors, if any were found.
     """
@@ -330,7 +330,7 @@ def validate_data_types(entries, options_map):
 
     Args:
       entries: A list of directives.
-      unused_options_map: An options map.
+      options_map: An options map.
     Returns:
       A list of new errors, if any were found.
     """
@@ -353,7 +353,7 @@ def validate_check_transaction_balances(entries, options_map):
 
     Args:
       entries: A list of directives.
-      unused_options_map: An options map.
+      options_map: An options map.
     Returns:
       A list of new errors, if any were found.
     """

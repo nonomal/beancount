@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-__copyright__ = "Copyright (C) 2008, 2013-2024  Martin Blais"
+__copyright__ = "Copyright (C) 2008, 2013-2026  Martin Blais"
 __license__ = "GNU GPLv2"
 
 import builtins
@@ -67,7 +67,7 @@ def subprocess_env():
     """Return a dict to use as environment for running subprocesses.
 
     Returns:
-      A string, the root directory.
+      A dict, the environment.
     """
     # Ensure we have locations to invoke our Python executable and our
     # runnable binaries in the test environment to run subprocesses.
@@ -83,13 +83,13 @@ def subprocess_env():
 
 @contextlib.contextmanager
 def temp_file(prefix: str = "", suffix: str = ".txt") -> Generator[Path, None, None]:
-    """A context manager that return a filepath inside inside a temporary directory and
+    """A context manager that returns a filepath inside a temporary directory and
     deletes this directory unconditionally once done.
 
     This utils exists because `NamedTemporaryFile` can't be re-opened on win32.
 
     Yields:
-      A string, the name of the temporary directory created.
+      A Path object representing the temporary file created.
     """
     with tempfile.TemporaryDirectory(prefix="beancount-test-tmpdir.") as p:
         yield Path(p, prefix + "-temp_file-" + suffix)
@@ -196,7 +196,7 @@ def docfile(
     suffix: str = ".beancount",
     encoding: str = "utf-8",
 ):
-    """A decorator that write the function's docstring to a temporary file
+    """A decorator that writes the function's docstring to a temporary file
     and calls the decorated function with the temporary filename.  This is
     useful for writing tests.
 
@@ -334,6 +334,8 @@ class TestCase(unittest.TestCase):
 
         Args:
           expected_text: A string, the text that should have been printed to stdout.
+        Yields:
+          A StringIO object capturing the output.
         Raises:
           AssertionError: If the text differs.
         """
@@ -370,7 +372,7 @@ def skipIfRaises(*exc_types):
 
 
 def make_failing_importer(*removed_module_names):
-    """Make an importer that raise an ImportError for some modules.
+    """Make an importer that raises an ImportError for some modules.
 
     Use it like this:
 

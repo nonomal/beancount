@@ -18,7 +18,7 @@ function.
 
 """
 
-__copyright__ = "Copyright (C) 2015-2017, 2024  Martin Blais"
+__copyright__ = "Copyright (C) 2015-2017, 2024-2026  Martin Blais"
 __license__ = "GNU GPLv2"
 
 import types
@@ -56,7 +56,7 @@ def instrument_invariants(klass, prefun, postfun):
     Args:
       klass: A class object, whose methods to be instrumented.
       prefun: A function that checks invariants pre-call.
-      postfun: A function that checks invariants pre-call.
+      postfun: A function that checks invariants post-call.
     """
     instrumented = {}
     for attrname, object_ in klass.__dict__.items():

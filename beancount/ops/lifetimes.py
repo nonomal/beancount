@@ -5,7 +5,7 @@ This can then be used to identify a list of dates at which we need to fetch pric
 in order to properly fill the price database.
 """
 
-__copyright__ = "Copyright (C) 2014-2017, 2019-2020, 2024  Martin Blais"
+__copyright__ = "Copyright (C) 2014-2017, 2019-2020, 2024-2026  Martin Blais"
 __license__ = "GNU GPLv2"
 
 import collections
@@ -85,7 +85,7 @@ def compress_intervals_days(intervals, num_days):
       num_days: An integer, the number of unused days to require for intervals
         to be distinct, to allow a gap.
     Returns:
-      A new dict of lifetimes map where some intervals may have been joined.
+      A new list of date pairs where some intervals may have been joined.
     """
     ignore_interval = datetime.timedelta(days=num_days)
     new_intervals = []
@@ -204,6 +204,14 @@ def required_daily_prices(lifetimes_map, date_last, weekdays_only=False):
         if currency_pair[1] is None:
             continue
         for date_begin, date_end in intervals:
+            # Skip invalid date intervals where date_begin >= date_end to prevent
+            # generating redundant price records, particularly for positions closed on Fridays.
+            # When closing a position on Friday, date_begin and date_end could be equal,
+            # and the weekday adjustment code would keep the date as Friday, resulting
+            # in duplicate Friday records in the price requirements.
+            if date_begin >= date_end:
+                continue
+
             # Find first Weekday starting on or before minimum date.
             date = date_begin
             if weekdays_only:

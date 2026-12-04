@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-__copyright__ = "Copyright (C) 2013-2014, 2016-2017, 2020, 2024  Martin Blais"
+__copyright__ = "Copyright (C) 2013-2014, 2016-2017, 2020, 2024-2026  Martin Blais"
 __license__ = "GNU GPLv2"
 
 from typing import Callable
@@ -62,7 +62,7 @@ def bisect_right_with_key(a, x, key, lo=0, hi=None):
       lo: The smallest index to search.
       hi: The largest index to search.
     Returns:
-      As in bisect.bisect_right, an element from list 'a'.
+      As in bisect.bisect_right, an insertion point which is an index.
     """
 
     if lo < 0:

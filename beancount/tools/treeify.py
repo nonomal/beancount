@@ -11,7 +11,7 @@ delimiter to detect the end of a column. You can customize the delimiter with an
 option.
 """
 
-__copyright__ = "Copyright (C) 2013-2017, 2019, 2022-2024  Martin Blais"
+__copyright__ = "Copyright (C) 2013-2017, 2019, 2022-2025  Martin Blais"
 __license__ = "GNU GPLv2"
 
 # IMPORTANT: This should be usable as a standalone script. Do not depend on Beancount.
@@ -22,7 +22,7 @@ import re
 import sys
 
 # Default regular expressions used for splitting.
-DEFAULT_PATTERN = r"(Assets|Liabilities|Equity|Income|Expenses)(:[A-Z][A-Za-z0-9-_']*)*"
+DEFAULT_PATTERN = r"(Assets|Liabilities|Equity|Income|Expenses)(:[A-Z0-9][A-Za-z0-9-_']*)*"
 DEFAULT_DELIMITER = "[ \t]+"
 DEFAULT_SPLITTER = ":"
 
@@ -137,9 +137,17 @@ def create_tree(column_matches, regexp_split):
     for no, name in column_matches:
         parts = re.split(regexp_split, name)
         node = root
-        for part in parts:
+        last_index = len(parts) - 1
+        for index, part in enumerate(parts):
             last_node = node[-1] if node else None
-            if last_node is None or last_node.name != part:
+            # A row that names a node which already has children cannot be
+            # rendered at that node without moving it before those children's
+            # rows, so it starts a new occurrence of that node instead.
+            if (
+                last_node is None
+                or last_node.name != part
+                or (index == last_index and len(last_node) > 0)
+            ):
                 last_node = Node(part)
                 node.append(last_node)
             node = last_node
@@ -280,7 +288,7 @@ def _main():
         default=DEFAULT_DELIMITER,
         help=(
             "Delimiter pattern to detect the end of a column text. "
-            "If your pattens contain strings, you may want to set this "
+            "If your patterns contain strings, you may want to set this "
             "to a longer string, like ' {{2,}}' "
             '(default: "{}")'
         ).format(DEFAULT_DELIMITER),

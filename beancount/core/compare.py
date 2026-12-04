@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-__copyright__ = "Copyright (C) 2014-2017, 2019-2020, 2024  Martin Blais"
+__copyright__ = "Copyright (C) 2014-2017, 2019-2020, 2024-2026  Martin Blais"
 __license__ = "GNU GPLv2"
 
 import hashlib
@@ -33,13 +33,15 @@ def stable_hash_namedtuple(
 
     This iterates over all the members of objtuple, skipping the attributes from
     the 'ignore' set, and computes a unique hash string code. If the elements
-    are lists or sets, sorts them for stability.
+    are lists or sets, it sorts them for stability.
 
     Args:
       objtuple: A tuple object or other.
       ignore: A set of strings, attribute names to be skipped in
         computing a stable hash. For instance, circular references to objects
         or irrelevant data.
+    Returns:
+      A hexadecimal string representing the stable hash.
 
     """
     # Note: this routine is slow and would stand to be implemented in C.
@@ -138,7 +140,7 @@ def compare_entries(
 ) -> tuple[bool, data.Directives, data.Directives]:
     """Compare two lists of entries. This is used for testing.
 
-    The entries are compared with disregard for their file location.
+    The entries are compared disregarding their file location.
 
     Args:
       entries1: A list of directives of any type.
